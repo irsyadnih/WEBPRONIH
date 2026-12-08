@@ -550,12 +550,12 @@
           </div>
         </div>
 
-        <!-- Bagian 3C: Benchmark Optimasi Indeks Database M15 -->
+        <!-- Bagian 3C: Benchmark Optimasi Indeks Database M15 (VERSI 2) -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
           <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
-                <span class="text-xs font-bold text-[#4F46E5] uppercase tracking-wider">Optimasi PostgreSQL (M15)</span>
+                <span class="text-xs font-bold text-[#4F46E5] uppercase tracking-wider">Optimasi PostgreSQL (M15) — Versi 2</span>
                 <h3 class="text-base font-bold text-slate-900">Benchmark Eksekusi Query (ms)</h3>
               </div>
               <select
@@ -563,12 +563,14 @@
                 class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="Semua">Semua (Tanpa Indeks vs Indexing 1 vs Indexing 2)</option>
-                <option value="Indexing 2">Tanpa Indeks vs Indexing 2</option>
-                <option value="Indexing 1">Tanpa Indeks vs Indexing 1</option>
+                <option value="Pasangan A">Pasangan A: Q1–Q5 (B-tree vs Hash)</option>
+                <option value="Pasangan B">Pasangan B: Q6–Q10 (Multi B-tree vs Bloom)</option>
+                <option value="Indexing 1">Tanpa Indeks vs Indexing 1 (B-tree / Multi B-tree)</option>
+                <option value="Indexing 2">Tanpa Indeks vs Indexing 2 (Hash / Bloom)</option>
               </select>
             </div>
             <p class="text-xs text-slate-500 mb-3">
-              Query berat <strong>Q2</strong> membaik konsisten dari <strong>742,4 ms</strong> &rarr; <strong>726,5 ms</strong> (Indexing 1) &rarr; <strong>522,1 ms</strong> (Indexing 2, <strong>+29,7% lebih cepat</strong>).
+              <strong>Pasangan A (Q1–Q5: B-tree vs Hash)</strong> &amp; <strong>Pasangan B (Q6–Q10: Multicolumn B-tree vs Bloom)</strong>. Speedup tertinggi pada <strong>Q1 B-tree (+7,6%)</strong> &amp; <strong>Q6 Multicolumn B-tree (+3,3%)</strong>.
             </p>
             <div class="relative h-[270px]">
               <canvas id="chartM15Benchmark"></canvas>
@@ -576,7 +578,7 @@
           </div>
 
           <!-- Tabel Evaluasi Speedup M15 -->
-          <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 max-h-48">
+          <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 max-h-56">
             <table class="min-w-full divide-y divide-slate-200 text-xs">
               <thead id="m15TableHead" class="bg-slate-50 text-slate-600 font-bold sticky top-0">
                 <!-- Diisi dinamis via JS -->
@@ -866,17 +868,20 @@
       { supplier: "UD Berkah Thrift Bandung", bal: 41, hari: 311.0, tag: "Paling Lambat" }
     ];
 
+    // DATA BENCHMARK POSTGRESQL (M15) — VERSI 2 (DBeaver Screenshot & SQL V2)
+    // Pasangan A (Q1–Q5): Indexing 1 = B-tree | Indexing 2 = Hash
+    // Pasangan B (Q6–Q10): Indexing 1 = Multicolumn B-tree | Indexing 2 = Bloom
     const m15Data = [
-      { query: "Q1", noIdx: 49.4, idx1: 65.4, idx2: 58.7 },
-      { query: "Q2", noIdx: 742.4, idx1: 726.5, idx2: 522.1 },
-      { query: "Q3", noIdx: 67.3, idx1: 65.5, idx2: 79.8 },
-      { query: "Q4", noIdx: 73.5, idx1: 58.8, idx2: 44.3 },
-      { query: "Q5", noIdx: 81.7, idx1: 80.6, idx2: 89.9 },
-      { query: "Q6", noIdx: 737.0, idx1: 741.5, idx2: 766.7 },
-      { query: "Q7", noIdx: 63.3, idx1: 89.0, idx2: 80.1 },
-      { query: "Q8", noIdx: 142.8, idx1: 133.1, idx2: 134.9 },
-      { query: "Q9", noIdx: 101.1, idx1: 102.3, idx2: 99.3 },
-      { query: "Q10", noIdx: 88.0, idx1: 88.7, idx2: 87.2 }
+      { query: "Q1", pair: "A", idx1Label: "B-tree", idx2Label: "Hash", noIdx: 50.1, idx1: 46.3, idx2: 48.0 },
+      { query: "Q2", pair: "A", idx1Label: "B-tree", idx2Label: "Hash", noIdx: 736.5, idx1: 732.4, idx2: 762.5 },
+      { query: "Q3", pair: "A", idx1Label: "B-tree", idx2Label: "Hash", noIdx: 66.0, idx1: 65.9, idx2: 67.0 },
+      { query: "Q4", pair: "A", idx1Label: "B-tree", idx2Label: "Hash", noIdx: 44.3, idx1: 43.2, idx2: 42.5 },
+      { query: "Q5", pair: "A", idx1Label: "B-tree", idx2Label: "Hash", noIdx: 79.9, idx1: 80.6, idx2: 83.5 },
+      { query: "Q6", pair: "B", idx1Label: "Multi B-tree", idx2Label: "Bloom", noIdx: 767.7, idx1: 742.0, idx2: 764.9 },
+      { query: "Q7", pair: "B", idx1Label: "Multi B-tree", idx2Label: "Bloom", noIdx: 59.6, idx1: 64.4, idx2: 57.6 },
+      { query: "Q8", pair: "B", idx1Label: "Multi B-tree", idx2Label: "Bloom", noIdx: 133.1, idx1: 135.2, idx2: 135.5 },
+      { query: "Q9", pair: "B", idx1Label: "Multi B-tree", idx2Label: "Bloom", noIdx: 86.9, idx1: 90.0, idx2: 88.8 },
+      { query: "Q10", pair: "B", idx1Label: "Multi B-tree", idx2Label: "Bloom", noIdx: 95.0, idx1: 93.6, idx2: 93.2 }
     ];
 
     const summaryQueries = [
@@ -1264,7 +1269,7 @@
         }
       });
 
-      // 9) Grouped Bar Chart: Benchmark Indeks M15 (Default: Semua 3 Skenario)
+      // 9) Grouped Bar Chart: Benchmark Indeks M15 Versi 2 (Default: Semua 3 Skenario)
       const ctxM15 = document.getElementById("chartM15Benchmark").getContext("2d");
       chartM15Benchmark = new Chart(ctxM15, {
         type: "bar",
@@ -1278,13 +1283,13 @@
               borderRadius: 4
             },
             {
-              label: "Indexing 1 (ms)",
+              label: "Indexing 1 (B-tree / Multi B-tree)",
               data: m15Data.map(m => m.idx1),
               backgroundColor: "#10B981",
               borderRadius: 4
             },
             {
-              label: "Indexing 2 (ms)",
+              label: "Indexing 2 (Hash / Bloom)",
               data: m15Data.map(m => m.idx2),
               backgroundColor: "#4F46E5",
               borderRadius: 4
@@ -1444,7 +1449,7 @@
     }
 
     // =========================================================================
-    // 6. UPDATE INTERAKTIF TAB 3 (RESTOCK Q8, SUPPLIER Q9, M15)
+    // 6. UPDATE INTERAKTIF TAB 3 (RESTOCK Q8, SUPPLIER Q9, M15 VERSI 2)
     // =========================================================================
     function populateRestockSupplierFilter() {
       const select = document.getElementById("supplierRestockSelect");
@@ -1508,24 +1513,40 @@
       const thead = document.getElementById("m15TableHead");
       const tbody = document.getElementById("m15TableBody");
 
-      if (scenario === "Semua") {
+      let filteredRows = m15Data;
+      if (scenario === "Pasangan A") filteredRows = m15Data.filter(m => m.pair === "A");
+      if (scenario === "Pasangan B") filteredRows = m15Data.filter(m => m.pair === "B");
+
+      if (scenario === "Semua" || scenario === "Pasangan A" || scenario === "Pasangan B") {
+        const labelIdx1 = scenario === "Pasangan A"
+          ? "Indexing 1 (B-tree)"
+          : scenario === "Pasangan B"
+          ? "Indexing 1 (Multi B-tree)"
+          : "Indexing 1 (B-tree / Multi B-tree)";
+        const labelIdx2 = scenario === "Pasangan A"
+          ? "Indexing 2 (Hash)"
+          : scenario === "Pasangan B"
+          ? "Indexing 2 (Bloom)"
+          : "Indexing 2 (Hash / Bloom)";
+
         if (chartM15Benchmark) {
+          chartM15Benchmark.data.labels = filteredRows.map(m => m.query);
           chartM15Benchmark.data.datasets = [
             {
               label: "Tanpa Indeks (ms)",
-              data: m15Data.map(m => m.noIdx),
+              data: filteredRows.map(m => m.noIdx),
               backgroundColor: "#94A3B8",
               borderRadius: 4
             },
             {
-              label: "Indexing 1 (ms)",
-              data: m15Data.map(m => m.idx1),
+              label: labelIdx1,
+              data: filteredRows.map(m => m.idx1),
               backgroundColor: "#10B981",
               borderRadius: 4
             },
             {
-              label: "Indexing 2 (ms)",
-              data: m15Data.map(m => m.idx2),
+              label: labelIdx2,
+              data: filteredRows.map(m => m.idx2),
               backgroundColor: "#4F46E5",
               borderRadius: 4
             }
@@ -1543,21 +1564,30 @@
           </tr>
         `;
 
-        tbody.innerHTML = m15Data.map(m => {
+        tbody.innerHTML = filteredRows.map(m => {
           const speedupIdx1 = ((m.noIdx - m.idx1) / m.noIdx) * 100;
           const speedupIdx2 = ((m.noIdx - m.idx2) / m.noIdx) * 100;
           const isFaster2 = speedupIdx2 > 0;
+          const isTopQuery = m.query === "Q1" || m.query === "Q6";
           return `
-            <tr class="${m.query === "Q2" ? "bg-indigo-50/70 font-semibold" : ""}">
-              <td class="px-3 py-2 font-bold text-slate-900">${m.query}</td>
+            <tr class="${isTopQuery ? "bg-indigo-50/70 font-semibold" : ""}">
+              <td class="px-3 py-2 font-bold text-slate-900">
+                ${m.query}
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${m.pair === "A" ? "bg-emerald-100 text-emerald-800" : "bg-indigo-100 text-indigo-800"}">
+                  ${m.pair}
+                </span>
+              </td>
               <td class="px-3 py-2 text-right text-slate-600">${m.noIdx.toFixed(1)} ms</td>
               <td class="px-3 py-2 text-right font-medium text-slate-800">
                 ${m.idx1.toFixed(1)} ms
                 <span class="block text-[10px] ${speedupIdx1 > 0 ? "text-emerald-600" : "text-slate-400"}">
-                  (${speedupIdx1 > 0 ? "+" : ""}${speedupIdx1.toFixed(1)}%)
+                  (${speedupIdx1 > 0 ? "+" : ""}${speedupIdx1.toFixed(1)}% • ${m.idx1Label})
                 </span>
               </td>
-              <td class="px-3 py-2 text-right font-semibold text-slate-900">${m.idx2.toFixed(1)} ms</td>
+              <td class="px-3 py-2 text-right font-semibold text-slate-900">
+                ${m.idx2.toFixed(1)} ms
+                <span class="block text-[10px] text-indigo-600 font-normal">${m.idx2Label}</span>
+              </td>
               <td class="px-3 py-2 text-right font-bold ${isFaster2 ? "text-emerald-600" : "text-slate-500"}">
                 ${isFaster2 ? `+${speedupIdx2.toFixed(1)}%` : `${speedupIdx2.toFixed(1)}%`}
               </td>
@@ -1568,6 +1598,7 @@
         const isIdx2 = scenario === "Indexing 2";
 
         if (chartM15Benchmark) {
+          chartM15Benchmark.data.labels = m15Data.map(m => m.query);
           chartM15Benchmark.data.datasets = [
             {
               label: "Tanpa Indeks (ms)",
@@ -1576,7 +1607,7 @@
               borderRadius: 4
             },
             {
-              label: `${scenario} (ms)`,
+              label: isIdx2 ? "Indexing 2 (Hash / Bloom)" : "Indexing 1 (B-tree / Multi B-tree)",
               data: m15Data.map(m => isIdx2 ? m.idx2 : m.idx1),
               backgroundColor: isIdx2 ? "#4F46E5" : "#10B981",
               borderRadius: 4
@@ -1589,20 +1620,30 @@
           <tr>
             <th class="px-3 py-2 text-left">Query</th>
             <th class="px-3 py-2 text-right">Tanpa Indeks</th>
-            <th class="px-3 py-2 text-right">${scenario}</th>
+            <th class="px-3 py-2 text-right">${isIdx2 ? "Indexing 2" : "Indexing 1"}</th>
             <th class="px-3 py-2 text-right">Perubahan / Speedup</th>
           </tr>
         `;
 
         tbody.innerHTML = m15Data.map(m => {
           const targetVal = isIdx2 ? m.idx2 : m.idx1;
+          const idxType = isIdx2 ? m.idx2Label : m.idx1Label;
           const speedupPct = ((m.noIdx - targetVal) / m.noIdx) * 100;
           const isFaster = speedupPct > 0;
+          const isTopQuery = m.query === "Q1" || m.query === "Q6";
           return `
-            <tr class="${m.query === "Q2" ? "bg-indigo-50/70 font-semibold" : ""}">
-              <td class="px-3 py-2 font-bold text-slate-900">${m.query}</td>
+            <tr class="${isTopQuery ? "bg-indigo-50/70 font-semibold" : ""}">
+              <td class="px-3 py-2 font-bold text-slate-900">
+                ${m.query}
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${m.pair === "A" ? "bg-emerald-100 text-emerald-800" : "bg-indigo-100 text-indigo-800"}">
+                  ${m.pair}
+                </span>
+              </td>
               <td class="px-3 py-2 text-right text-slate-600">${m.noIdx.toFixed(1)} ms</td>
-              <td class="px-3 py-2 text-right font-semibold text-slate-900">${targetVal.toFixed(1)} ms</td>
+              <td class="px-3 py-2 text-right font-semibold text-slate-900">
+                ${targetVal.toFixed(1)} ms
+                <span class="block text-[10px] text-slate-500 font-normal">${idxType}</span>
+              </td>
               <td class="px-3 py-2 text-right font-bold ${isFaster ? "text-emerald-600" : "text-slate-500"}">
                 ${isFaster ? `+${speedupPct.toFixed(1)}% lebih cepat` : `${speedupPct.toFixed(1)}%`}
               </td>
